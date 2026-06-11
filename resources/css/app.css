@@ -1,0 +1,46 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #F48FB1;
+  --color-primary-hover: #EC4899;
+  --color-secondary: #FFF5F7;
+  --color-background: #FFFDFD;
+  --color-surface: #FFFFFF;
+  --color-success: #10B981;
+  --color-warning: #F59E0B;
+  --color-danger: #EF4444;
+  --color-text-primary: #374151;
+  --color-text-secondary: #6B7280;
+  --color-border: #F3E8EE;
+
+  --font-sans: 'Poppins', sans-serif;
+  --font-poppins: 'Poppins', sans-serif;
+}
+
+/* Base custom styles to apply Poppins as default font */
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
+}
+
+/* Ensure all form controls use Poppins and standard spacing */
+input, textarea, select, button {
+  font-family: 'Poppins', sans-serif !important;
+  letter-spacing: normal !important;
+}
+
+/* Ensure text inputs do not stretch parent containers and clip content gracefully */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="tel"],
+input[type="url"],
+input[type="number"],
+input[type="search"] {
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  padding: 0.625rem 1rem !important;
+}
