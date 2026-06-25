@@ -36,8 +36,8 @@ class ConsultationController extends Controller
      */
     public function chat(Request $request): Response
     {
-        // Start a fresh session if not initialized
-        if (!$request->session()->has('consultation_answers')) {
+        // Start a fresh session if not initialized or stage is missing
+        if (!$request->session()->has('consultation_stage') || !$request->session()->has('consultation_answers')) {
             $this->consultationService->startSession();
         }
 

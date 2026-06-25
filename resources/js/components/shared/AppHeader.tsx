@@ -1,6 +1,6 @@
 import React from 'react';
 import { usePage, Link } from '@inertiajs/react';
-import { LogOut, User as UserIcon, Bell } from 'lucide-react';
+import { LogOut, User as UserIcon, Sun, Moon } from 'lucide-react';
 import AppLogo from './AppLogo';
 
 interface AppHeaderProps {
@@ -10,6 +10,34 @@ interface AppHeaderProps {
 export default function AppHeader({ title }: AppHeaderProps) {
     const { auth } = usePage().props as any;
     const user = auth?.user;
+
+    const [isDarkMode, setIsDarkMode] = React.useState(() => {
+        if (typeof window !== 'undefined') {
+            return document.documentElement.classList.contains('dark');
+        }
+        return false;
+    });
+
+    React.useEffect(() => {
+        const handleThemeChange = () => {
+            setIsDarkMode(document.documentElement.classList.contains('dark'));
+        };
+        window.addEventListener('theme-change', handleThemeChange);
+        return () => window.removeEventListener('theme-change', handleThemeChange);
+    }, []);
+
+    const toggleDarkMode = () => {
+        if (isDarkMode) {
+            document.documentElement.classList.remove('dark');
+            localStorage.setItem('theme', 'light');
+            setIsDarkMode(false);
+        } else {
+            document.documentElement.classList.add('dark');
+            localStorage.setItem('theme', 'dark');
+            setIsDarkMode(true);
+        }
+        window.dispatchEvent(new Event('theme-change'));
+    };
 
     return (
         <header className="sticky top-0 z-40 w-full border-b border-border bg-surface/85 backdrop-blur-md">
@@ -28,9 +56,13 @@ export default function AppHeader({ title }: AppHeaderProps) {
                     )}
                 </div>
 
-                <div className="flex items-center gap-3">
-                    <button className="p-2 text-text-secondary hover:text-primary transition-colors rounded-full hover:bg-secondary">
-                        <Bell className="w-5 h-5" />
+                <div className="flex items-center gap-2">
+                    <button 
+                        onClick={toggleDarkMode}
+                        className="p-2 text-text-secondary hover:text-primary transition-colors rounded-full hover:bg-secondary"
+                        title={isDarkMode ? "Aktifkan Mode Terang" : "Aktifkan Mode Gelap"}
+                    >
+                        {isDarkMode ? <Sun className="w-5 h-5 text-amber-500" /> : <Moon className="w-5 h-5" />}
                     </button>
 
                     {user && (

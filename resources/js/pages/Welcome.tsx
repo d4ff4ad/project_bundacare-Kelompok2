@@ -57,10 +57,10 @@ export default function Welcome({ auth }: PageProps) {
     return (
         <>
             <Head title="Sistem Pakar Kehamilan" />
-            <div className="min-h-screen bg-gradient-to-tr from-secondary/50 via-background to-secondary/30 selection:bg-primary selection:text-white overflow-hidden">
+            <div className="min-h-screen bg-gradient-to-br from-[#FFF0F3] via-[#FFF8F9] to-[#FFE5EC] dark:from-[#1F1318] dark:via-[#0F090B] dark:to-[#2D1B24] selection:bg-primary selection:text-white overflow-hidden">
                 
                 {/* Header/Navigation */}
-                <header className="sticky top-0 z-50 backdrop-blur-md bg-background/80 border-b border-border">
+                <header className="sticky top-0 z-50 backdrop-blur-md bg-white/45 dark:bg-[#0F090B]/45 border-b border-border">
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
                         <AppLogo />
                         
@@ -116,7 +116,7 @@ export default function Welcome({ auth }: PageProps) {
                                     transition={{ duration: 0.5, delay: 0.1 }}
                                     className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-gray-900 leading-tight"
                                 >
-                                    Skrining Mandiri <br />
+                                    Ayo Cek Kesehatan Bunda <br />
                                     <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-hover to-pink-500">
                                         Penyakit Kehamilan
                                     </span>
@@ -166,9 +166,19 @@ export default function Welcome({ auth }: PageProps) {
                                     <div className="absolute bottom-0 left-0 w-32 h-32 bg-pink-300/30 rounded-full blur-2xl" />
                                     
                                     <div className="z-10 text-center space-y-6">
-                                        <div className="inline-flex p-4 rounded-full bg-white shadow-lg text-primary transform hover:rotate-6 transition-transform duration-300">
+                                        <motion.div 
+                                            animate={{ 
+                                                y: [0, -10, 0] 
+                                            }}
+                                            transition={{ 
+                                                duration: 3, 
+                                                repeat: Infinity, 
+                                                ease: "easeInOut" 
+                                            }}
+                                            className="inline-flex p-4 rounded-full bg-white shadow-lg text-primary transform hover:rotate-6 transition-transform duration-300"
+                                        >
                                             <HeartPulse className="w-16 h-16" />
-                                        </div>
+                                        </motion.div>
                                         <div className="space-y-2">
                                             <h3 className="font-bold text-lg text-gray-800">Sistem Pakar Certainty Factor</h3>
                                             <p className="text-sm text-text-secondary px-4">Mengintegrasikan pengetahuan bidan pakar untuk mendeteksi dini Anemia, Hipertensi, Preeklamsia, hingga Diabetes Gestasional.</p>

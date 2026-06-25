@@ -13,6 +13,11 @@ class Gejala extends Model
     protected $fillable = [
         'kode_gejala',
         'nama_gejala',
+        'priority_score',
+    ];
+
+    protected $casts = [
+        'priority_score' => 'integer',
     ];
 
     /**

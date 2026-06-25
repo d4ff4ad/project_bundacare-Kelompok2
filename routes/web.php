@@ -51,6 +51,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Admin Panel (Protected by role:admin)
     Route::middleware('role:admin')->prefix('admin')->group(function () {
         Route::get('/', [AdminController::class, 'dashboard'])->name('admin.dashboard');
+        Route::get('/dashboard/daily-chart', [AdminController::class, 'dailyChartData'])->name('admin.dashboard.daily-chart');
         
         // Gejala CRUD
         Route::get('/gejala', [AdminController::class, 'gejalaIndex'])->name('admin.gejala.index');
@@ -72,6 +73,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         // Users Consultation History Logs
         Route::get('/history', [AdminController::class, 'historyIndex'])->name('admin.history.index');
+        Route::get('/history/export', [AdminController::class, 'historyExportCsv'])->name('admin.history.export');
+        Route::get('/history/print', [AdminController::class, 'historyPrint'])->name('admin.history.print');
         Route::get('/history/{id}', [AdminController::class, 'historyShow'])->name('admin.history.show');
     });
 

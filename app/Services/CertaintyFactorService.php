@@ -15,7 +15,7 @@ class CertaintyFactorService
     public function calculate(array $answeredSymptoms): array
     {
         // Fetch all diseases with their symptoms rules (cf_pakar)
-        $penyakits = Penyakit::with('gejalas')->get();
+        $penyakits = Penyakit::where('is_active', true)->with('gejalas')->get();
         $results = [];
 
         foreach ($penyakits as $penyakit) {

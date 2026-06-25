@@ -52,7 +52,7 @@ const getRiskLevel = (cf: number) => {
 
 const getAnswerLabel = (cf: number) => {
     if (cf === 0) return 'Tidak';
-    if (cf === 0.25) return 'Sedikit Yakin';
+    if (cf === 0.25) return 'Kurang Yakin';
     if (cf === 0.5) return 'Cukup Yakin';
     if (cf === 0.75) return 'Yakin';
     if (cf === 1.0) return 'Sangat Yakin';

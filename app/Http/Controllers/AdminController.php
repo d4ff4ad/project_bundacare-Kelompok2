@@ -7,6 +7,7 @@ use App\Repositories\PenyakitRepository;
 use App\Repositories\ConsultationRepository;
 use App\Services\DashboardService;
 use App\Services\KnowledgeBaseService;
+use App\Models\Konsultasi;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -64,6 +65,7 @@ class AdminController extends Controller
         $data = $request->validate([
             'kode_gejala' => 'required|string|unique:gejalas,kode_gejala',
             'nama_gejala' => 'required|string|max:255',
+            'priority_score' => 'required|integer|min:1',
         ]);
 
         $this->gejalaRepo->create($data);
@@ -78,6 +80,7 @@ class AdminController extends Controller
         $data = $request->validate([
             'kode_gejala' => 'required|string|unique:gejalas,kode_gejala,' . $id,
             'nama_gejala' => 'required|string|max:255',
+            'priority_score' => 'required|integer|min:1',
         ]);
 
         $this->gejalaRepo->update($id, $data);
@@ -116,7 +119,12 @@ class AdminController extends Controller
             'penyebab' => 'nullable|string',
             'pencegahan' => 'nullable|string',
             'solusi' => 'nullable|string',
+            'is_active' => 'nullable|boolean',
         ]);
+
+        if (!isset($data['is_active'])) {
+            $data['is_active'] = true;
+        }
 
         $this->penyakitRepo->create($data);
         return redirect()->route('admin.penyakit.index')->with('success', 'Penyakit berhasil ditambahkan.');
@@ -134,6 +142,7 @@ class AdminController extends Controller
             'penyebab' => 'nullable|string',
             'pencegahan' => 'nullable|string',
             'solusi' => 'nullable|string',
+            'is_active' => 'required|boolean',
         ]);
 
         $this->penyakitRepo->update($id, $data);
@@ -215,6 +224,100 @@ class AdminController extends Controller
         $history = $this->consultationRepo->allWithUsers();
         return Inertia::render('Admin/History/Index', [
             'history' => $history
+        ]);
+    }
+
+    /**
+     * Export consultation history as CSV with date filtering.
+     */
+    public function historyExportCsv(Request $request)
+    {
+        $request->validate([
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
+        ]);
+
+        $query = Konsultasi::with('user');
+
+        if ($request->filled('start_date')) {
+            $query->whereDate('tanggal_konsultasi', '>=', $request->input('start_date'));
+        }
+
+        if ($request->filled('end_date')) {
+            $query->whereDate('tanggal_konsultasi', '<=', $request->input('end_date'));
+        }
+
+        $data = $query->orderBy('tanggal_konsultasi', 'desc')->get();
+
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="riwayat-konsultasi.csv"',
+            'Pragma' => 'no-cache',
+            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+            'Expires' => '0',
+        ];
+
+        $callback = function() use ($data) {
+            $file = fopen('php://output', 'w');
+            
+            // Add UTF-8 BOM for Excel alignment compatibility
+            fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
+            
+            // CSV Header Row
+            fputcsv($file, [
+                'No', 
+                'ID Konsultasi', 
+                'Nama Ibu Hamil', 
+                'Tanggal Konsultasi', 
+                'Hasil Diagnosis Utama', 
+                'Nilai Kepastian (CF)', 
+                'Persentase Keyakinan'
+            ]);
+
+            foreach ($data as $index => $row) {
+                fputcsv($file, [
+                    $index + 1,
+                    'KONS-' . str_pad($row->id, 5, '0', STR_PAD_LEFT),
+                    $row->user ? $row->user->name : 'Tamu / Umum',
+                    $row->tanggal_konsultasi ? $row->tanggal_konsultasi->format('d-m-Y H:i') : '-',
+                    $row->hasil_utama ?? 'Tidak terdeteksi',
+                    number_format($row->cf_hasil, 4),
+                    number_format($row->cf_hasil * 100, 2) . '%',
+                ]);
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+    /**
+     * Print consultation history as a clean layout view for PDF saving.
+     */
+    public function historyPrint(Request $request)
+    {
+        $request->validate([
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
+        ]);
+
+        $query = Konsultasi::with('user');
+
+        if ($request->filled('start_date')) {
+            $query->whereDate('tanggal_konsultasi', '>=', $request->input('start_date'));
+        }
+
+        if ($request->filled('end_date')) {
+            $query->whereDate('tanggal_konsultasi', '<=', $request->input('end_date'));
+        }
+
+        $data = $query->orderBy('tanggal_konsultasi', 'desc')->get();
+
+        return view('admin.history-print', [
+            'data' => $data,
+            'startDate' => $request->input('start_date'),
+            'endDate' => $request->input('end_date'),
         ]);
     }
 

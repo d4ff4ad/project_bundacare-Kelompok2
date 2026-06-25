@@ -1,7 +1,7 @@
 import React from 'react';
 import AuthenticatedLayout from '@/layouts/AuthenticatedLayout';
 import { Head, Link } from '@inertiajs/react';
-import { HeartPulse, History, BookOpen, ChevronRight, User as UserIcon, Calendar } from 'lucide-react';
+import { HeartPulse, History, BookOpen, ChevronRight, User as UserIcon, Calendar, Sun, Moon } from 'lucide-react';
 import { motion } from 'framer-motion';
 import DashboardCard from '@/components/shared/DashboardCard';
 import EmptyState from '@/components/shared/EmptyState';
@@ -29,6 +29,34 @@ interface DashboardProps {
 
 export default function Dashboard({ stats, auth }: DashboardProps) {
     const user = auth?.user;
+
+    const [isDarkMode, setIsDarkMode] = React.useState(() => {
+        if (typeof window !== 'undefined') {
+            return document.documentElement.classList.contains('dark');
+        }
+        return false;
+    });
+
+    React.useEffect(() => {
+        const handleThemeChange = () => {
+            setIsDarkMode(document.documentElement.classList.contains('dark'));
+        };
+        window.addEventListener('theme-change', handleThemeChange);
+        return () => window.removeEventListener('theme-change', handleThemeChange);
+    }, []);
+
+    const toggleDarkMode = () => {
+        if (isDarkMode) {
+            document.documentElement.classList.remove('dark');
+            localStorage.setItem('theme', 'light');
+            setIsDarkMode(false);
+        } else {
+            document.documentElement.classList.add('dark');
+            localStorage.setItem('theme', 'dark');
+            setIsDarkMode(true);
+        }
+        window.dispatchEvent(new Event('theme-change'));
+    };
 
     const containerVariants = {
         hidden: { opacity: 0 },
@@ -62,6 +90,15 @@ export default function Dashboard({ stats, auth }: DashboardProps) {
                     <div className="absolute -right-8 -top-8 w-40 h-40 rounded-full bg-white/10 blur-2xl" />
                     <div className="absolute -left-12 -bottom-12 w-48 h-48 rounded-full bg-white/5 blur-3xl" />
                     
+                    {/* Dark Mode Toggle Button */}
+                    <button
+                        onClick={toggleDarkMode}
+                        className="absolute top-4 right-4 sm:top-6 sm:right-6 z-20 p-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white backdrop-blur-sm transition-all duration-300 hover:scale-110 flex items-center justify-center border border-white/10 shadow-sm focus:outline-none focus:ring-2 focus:ring-white/50"
+                        title={isDarkMode ? "Aktifkan Mode Terang" : "Aktifkan Mode Gelap"}
+                    >
+                        {isDarkMode ? <Sun className="w-5 h-5 text-amber-300 fill-amber-300" /> : <Moon className="w-5 h-5 text-white" />}
+                    </button>
+
                     <div className="relative z-10 max-w-xl">
                         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-semibold uppercase tracking-wider mb-4">
                             Kesehatan Kehamilan Bunda

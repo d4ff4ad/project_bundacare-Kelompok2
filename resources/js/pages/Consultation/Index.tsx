@@ -55,7 +55,7 @@ export default function Index() {
                             <div className="flex gap-3 items-start">
                                 <CheckCircle className="w-5 h-5 text-success shrink-0 mt-0.5" />
                                 <p className="text-sm text-text-secondary leading-relaxed">
-                                    Pilihlah tingkat keyakinan jawaban yang paling menggambarkan kondisi fisik Bunda saat ini (Tidak, Sedikit Yakin, Cukup Yakin, Yakin, Sangat Yakin).
+                                    Pilihlah tingkat keyakinan jawaban yang paling menggambarkan kondisi fisik Bunda saat ini (Tidak, Kurang Yakin, Cukup Yakin, Yakin, Sangat Yakin).
                                 </p>
                             </div>
 

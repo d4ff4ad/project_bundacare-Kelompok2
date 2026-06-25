@@ -2,20 +2,48 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #F48FB1;
-  --color-primary-hover: #EC4899;
-  --color-secondary: #FFF5F7;
-  --color-background: #FFFDFD;
-  --color-surface: #FFFFFF;
-  --color-success: #10B981;
-  --color-warning: #F59E0B;
-  --color-danger: #EF4444;
-  --color-text-primary: #374151;
-  --color-text-secondary: #6B7280;
-  --color-border: #F3E8EE;
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-border: var(--border);
 
   --font-sans: 'Poppins', sans-serif;
   --font-poppins: 'Poppins', sans-serif;
+}
+
+:root {
+  --primary: #F48FB1;
+  --primary-hover: #EC4899;
+  --secondary: #FFF5F7;
+  --background: #FFFDFD;
+  --surface: #FFFFFF;
+  --success: #10B981;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+  --text-primary: #374151;
+  --text-secondary: #6B7280;
+  --border: #F3E8EE;
+}
+
+html.dark {
+  --primary: #F472B6;
+  --primary-hover: #EC4899;
+  --secondary: #1F1318;
+  --background: #0F090B;
+  --surface: #1E1217;
+  --success: #34D399;
+  --warning: #FBBF24;
+  --danger: #F87171;
+  --text-primary: #F3F4F6;
+  --text-secondary: #9CA3AF;
+  --border: #3A222E;
 }
 
 /* Base custom styles to apply Poppins as default font */
@@ -43,4 +71,13 @@ input[type="search"] {
   min-width: 0 !important;
   box-sizing: border-box !important;
   padding: 0.625rem 1rem !important;
+}
+
+/* Custom utility to hide scrollbars while preserving scroll functionality */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
 }

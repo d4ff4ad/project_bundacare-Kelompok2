@@ -12,8 +12,11 @@ interface Gejala {
 }
 
 interface Status {
-    answers: Record<number, number | string>;
+    stage: 'screening' | 'validation' | 'diagnosis';
+    answers: Record<number, number>;
     asked: number[];
+    screening_asked: number[];
+    candidate_diseases: Array<{ id: number; kode_penyakit: string; nama_penyakit: string }>;
     next_question: Gejala | null;
     cf_results: Array<{
         penyakit: { id: number; kode_penyakit: string; nama_penyakit: string };
@@ -29,11 +32,14 @@ interface ChatProps {
     gejalas: Gejala[];
 }
 
-// Convert CF User values to Indonensian text labels
-const getLabelFromCf = (cf: number | string) => {
+// Convert CF User values to Indonesian text labels
+const getLabelFromCf = (cf: number | string, isScreening: boolean) => {
     const val = parseFloat(String(cf));
+    if (isScreening) {
+        return val > 0 ? 'Ya' : 'Tidak';
+    }
     if (val === 0) return 'Tidak';
-    if (val === 0.25) return 'Sedikit Yakin';
+    if (val === 0.25) return 'Kurang Yakin';
     if (val === 0.5) return 'Cukup Yakin';
     if (val === 0.75) return 'Yakin';
     if (val === 1.0) return 'Sangat Yakin';
@@ -95,13 +101,19 @@ export default function Chat({ status, gejalas }: ChatProps) {
         });
     };
 
-    // CF Answers options list
-    const options = [
-        { label: 'Tidak', value: 0.0, color: 'bg-red-50 hover:bg-red-100 text-red-600 border-red-200' },
-        { label: 'Sedikit Yakin', value: 0.25, color: 'bg-amber-50 hover:bg-amber-100 text-amber-600 border-amber-200' },
-        { label: 'Cukup Yakin', value: 0.5, color: 'bg-blue-50 hover:bg-blue-100 text-blue-600 border-blue-200' },
-        { label: 'Yakin', value: 0.75, color: 'bg-teal-50 hover:bg-teal-100 text-teal-600 border-teal-200' },
-        { label: 'Sangat Yakin', value: 1.0, color: 'bg-emerald-50 hover:bg-emerald-100 text-emerald-600 border-emerald-200' },
+    // CF Answers options list for validation
+    const validationOptions = [
+        { label: 'Sangat Yakin', value: 1.0, color: 'bg-emerald-50 hover:bg-emerald-100 text-emerald-600 border-emerald-200 focus:ring-emerald-400 dark:bg-emerald-950/30 dark:hover:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-900/50' },
+        { label: 'Yakin', value: 0.75, color: 'bg-teal-50 hover:bg-teal-100 text-teal-600 border-teal-200 focus:ring-teal-400 dark:bg-teal-950/30 dark:hover:bg-teal-950/50 dark:text-teal-400 dark:border-teal-900/50' },
+        { label: 'Cukup Yakin', value: 0.5, color: 'bg-blue-50 hover:bg-blue-100 text-blue-600 border-blue-200 focus:ring-blue-400 dark:bg-blue-950/30 dark:hover:bg-blue-950/50 dark:text-blue-400 dark:border-blue-900/50' },
+        { label: 'Kurang Yakin', value: 0.25, color: 'bg-amber-50 hover:bg-amber-100 text-amber-600 border-amber-200 focus:ring-amber-400 dark:bg-amber-950/30 dark:hover:bg-amber-950/50 dark:text-amber-400 dark:border-amber-900/50' },
+        { label: 'Tidak', value: 0.0, color: 'bg-red-50 hover:bg-red-100 text-red-600 border-red-200 focus:ring-red-400 dark:bg-red-950/30 dark:hover:bg-red-950/50 dark:text-red-400 dark:border-red-900/50' },
+    ];
+
+    // Options for screening
+    const screeningOptions = [
+        { label: 'TIDAK', value: 0.0, color: 'bg-red-50 hover:bg-red-100 text-red-600 border-red-200 text-sm py-4 dark:bg-red-950/30 dark:hover:bg-red-950/50 dark:text-red-400 dark:border-red-900/50' },
+        { label: 'YA', value: 1.0, color: 'bg-emerald-50 hover:bg-emerald-100 text-emerald-600 border-emerald-200 text-sm py-4 dark:bg-emerald-950/30 dark:hover:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-900/50' }
     ];
 
     return (
@@ -114,9 +126,24 @@ export default function Chat({ status, gejalas }: ChatProps) {
                     <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
                             <Sparkles className="w-4 h-4 text-primary animate-pulse" />
-                            <span className="font-poppins font-semibold text-text-primary text-sm">
+                            <span className="font-poppins font-semibold text-text-primary text-sm mr-1">
                                 Asisten BundaCare
                             </span>
+                            {status.stage === 'screening' && (
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-100 text-blue-700 border border-blue-200">
+                                    Tahap 1: Screening
+                                </span>
+                            )}
+                            {status.stage === 'validation' && (
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-pink-100 text-pink-700 border border-pink-200 animate-pulse">
+                                    Tahap 2: Validasi CF
+                                </span>
+                            )}
+                            {status.stage === 'diagnosis' && (
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700 border border-emerald-200">
+                                    Tahap 3: Diagnosis
+                                </span>
+                            )}
                         </div>
                         <span className="text-xs text-text-secondary font-medium">
                             Pertanyaan ke-{status.asked.length + (status.should_stop ? 0 : 1)}
@@ -145,6 +172,7 @@ export default function Chat({ status, gejalas }: ChatProps) {
                     {status.asked.map((gejalaId, index) => {
                         const symptomName = symptomsMap[gejalaId] || 'Gejala tidak dikenal';
                         const userAnswer = status.answers[gejalaId];
+                        const isScreeningQuestion = status.screening_asked.includes(gejalaId);
                         return (
                             <React.Fragment key={index}>
                                 {/* Bot message */}
@@ -156,7 +184,7 @@ export default function Chat({ status, gejalas }: ChatProps) {
                                 {/* User answer message */}
                                 <div className="flex justify-end">
                                     <div className="max-w-[80%] rounded-2xl rounded-tr-none bg-primary text-white p-4 text-sm font-poppins leading-relaxed shadow-sm">
-                                        {getLabelFromCf(userAnswer)}
+                                        {getLabelFromCf(userAnswer, isScreeningQuestion)}
                                     </div>
                                 </div>
                             </React.Fragment>
@@ -180,7 +208,15 @@ export default function Chat({ status, gejalas }: ChatProps) {
                                     className="flex justify-start"
                                 >
                                     <div className="max-w-[85%] rounded-2xl rounded-tl-none bg-secondary/80 text-text-primary p-4 text-sm leading-relaxed shadow-sm">
-                                        Apakah Bunda mengalami gejala: <strong className="text-primary font-semibold">{status.next_question.nama_gejala}</strong>?
+                                        {status.stage === 'screening' ? (
+                                            <>
+                                                Apakah Bunda mengalami gejala: <strong className="text-primary font-semibold">{status.next_question.nama_gejala}</strong>?
+                                            </>
+                                        ) : (
+                                            <>
+                                                Seberapa yakin Bunda mengalami gejala: <strong className="text-primary font-semibold">{status.next_question.nama_gejala}</strong>?
+                                            </>
+                                        )}
                                     </div>
                                 </motion.div>
                             )}
@@ -218,21 +254,39 @@ export default function Chat({ status, gejalas }: ChatProps) {
 
                     {/* Answer Options / Finalize */}
                     {!status.should_stop ? (
-                        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                            {options.map((opt, idx) => (
-                                <button
-                                    key={idx}
-                                    onClick={() => handleAnswer(opt.value)}
-                                    disabled={isSubmitting || !status.next_question}
-                                    className={cn(
-                                        "py-3 px-2 rounded-xl text-xs font-poppins font-semibold border text-center transition-all shadow-sm hover:-translate-y-0.5 disabled:opacity-50 disabled:pointer-events-none",
-                                        opt.color
-                                    )}
-                                >
-                                    {opt.label}
-                                </button>
-                            ))}
-                        </div>
+                        status.stage === 'screening' ? (
+                            <div className="grid grid-cols-2 gap-3">
+                                {screeningOptions.map((opt, idx) => (
+                                    <button
+                                        key={idx}
+                                        onClick={() => handleAnswer(opt.value)}
+                                        disabled={isSubmitting || !status.next_question}
+                                        className={cn(
+                                            "py-3.5 px-4 rounded-2xl font-poppins font-bold border text-center transition-all shadow-sm hover:-translate-y-0.5 disabled:opacity-50 disabled:pointer-events-none active:scale-95",
+                                            opt.color
+                                        )}
+                                    >
+                                        {opt.label}
+                                    </button>
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
+                                {validationOptions.map((opt, idx) => (
+                                    <button
+                                        key={idx}
+                                        onClick={() => handleAnswer(opt.value)}
+                                        disabled={isSubmitting || !status.next_question}
+                                        className={cn(
+                                            "py-3 px-2 rounded-xl text-xs font-poppins font-semibold border text-center transition-all shadow-sm hover:-translate-y-0.5 disabled:opacity-50 disabled:pointer-events-none active:scale-95",
+                                            opt.color
+                                        )}
+                                    >
+                                        {opt.label}
+                                    </button>
+                                ))}
+                            </div>
+                        )
                     ) : (
                         <div className="flex gap-3">
                             {status.asked.length > 0 && (

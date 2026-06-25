@@ -20,7 +20,7 @@ class DiseaseController extends Controller
      */
     public function index(): Response
     {
-        $diseases = $this->penyakitRepo->all();
+        $diseases = \App\Models\Penyakit::where('is_active', true)->orderBy('kode_penyakit', 'asc')->get();
         
         return Inertia::render('Diseases/Index', [
             'diseases' => $diseases
@@ -34,7 +34,7 @@ class DiseaseController extends Controller
     {
         $disease = $this->penyakitRepo->find($id);
 
-        if (!$disease) {
+        if (!$disease || !$disease->is_active) {
             abort(404, 'Informasi penyakit tidak ditemukan.');
         }
 

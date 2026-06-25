@@ -51,7 +51,7 @@ const getRiskLevel = (cf: number) => {
 
 const getAnswerLabel = (cf: number) => {
     if (cf === 0) return 'Tidak';
-    if (cf === 0.25) return 'Sedikit Yakin';
+    if (cf === 0.25) return 'Kurang Yakin';
     if (cf === 0.5) return 'Cukup Yakin';
     if (cf === 0.75) return 'Yakin';
     if (cf === 1.0) return 'Sangat Yakin';
@@ -114,9 +114,15 @@ export default function Result({ consultation }: ResultProps) {
                         </div>
                     </div>
 
-                    <p className="text-sm text-text-secondary leading-relaxed max-w-xl mx-auto">
-                        Berdasarkan kuesioner gejala kehamilan adaptif yang Bunda selesaikan, Bunda memiliki kecocokan diagnosis dengan penyakit <strong className="text-text-primary font-semibold">{consultation.hasil_utama}</strong> sebesar <strong className="text-primary font-semibold">{(consultation.cf_hasil * 100).toFixed(1)}%</strong>.
-                    </p>
+                    {consultation.cf_hasil === 0 ? (
+                        <p className="text-sm text-text-secondary leading-relaxed max-w-xl mx-auto">
+                            Berdasarkan kuesioner gejala kehamilan adaptif yang Bunda selesaikan, Bunda tidak mengalami gejala klinis dari penyakit kehamilan apapun yang terdaftar. Tetap jaga kesehatan kehamilan Anda!
+                        </p>
+                    ) : (
+                        <p className="text-sm text-text-secondary leading-relaxed max-w-xl mx-auto">
+                            Berdasarkan kuesioner gejala kehamilan adaptif yang Bunda selesaikan, Bunda memiliki kecocokan diagnosis dengan penyakit <strong className="text-text-primary font-semibold">{consultation.hasil_utama}</strong> sebesar <strong className="text-primary font-semibold">{(consultation.cf_hasil * 100).toFixed(1)}%</strong>.
+                        </p>
+                    )}
 
                     {/* Disclaimer */}
                     <div className="mt-6 flex gap-3 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-left">

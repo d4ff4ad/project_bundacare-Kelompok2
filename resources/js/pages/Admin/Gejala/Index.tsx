@@ -8,6 +8,7 @@ interface Gejala {
     id: number;
     kode_gejala: string;
     nama_gejala: string;
+    priority_score: number;
 }
 
 interface IndexProps {
@@ -21,7 +22,8 @@ export default function Index({ gejalas }: IndexProps) {
 
     const { data, setData, post, put, delete: destroy, errors, reset, clearErrors } = useForm({
         kode_gejala: '',
-        nama_gejala: ''
+        nama_gejala: '',
+        priority_score: 1 as number | string
     });
 
     const openCreateModal = () => {
@@ -35,7 +37,8 @@ export default function Index({ gejalas }: IndexProps) {
         clearErrors();
         setData({
             kode_gejala: gejala.kode_gejala,
-            nama_gejala: gejala.nama_gejala
+            nama_gejala: gejala.nama_gejala,
+            priority_score: gejala.priority_score
         });
         setSelectedId(gejala.id);
         setEditMode(true);
@@ -98,13 +101,14 @@ export default function Index({ gejalas }: IndexProps) {
                                 <tr className="bg-secondary/40 border-b border-border font-poppins font-semibold text-text-primary">
                                     <th className="p-4 w-32">Kode Gejala</th>
                                     <th className="p-4">Nama Deskripsi Gejala</th>
+                                    <th className="p-4 w-28 text-center">Prioritas</th>
                                     <th className="p-4 w-32 text-center">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-border">
                                 {gejalas.length === 0 ? (
                                     <tr>
-                                        <td colSpan={3} className="p-6 text-center text-xs text-text-secondary">
+                                        <td colSpan={4} className="p-6 text-center text-xs text-text-secondary">
                                             Belum ada data gejala kehamilan.
                                         </td>
                                     </tr>
@@ -118,6 +122,11 @@ export default function Index({ gejalas }: IndexProps) {
                                             </td>
                                             <td className="p-4 text-text-primary font-medium">
                                                 {gejala.nama_gejala}
+                                            </td>
+                                            <td className="p-4 text-center">
+                                                <span className="inline-block px-3 py-1 font-mono font-bold text-sm bg-primary/10 text-primary rounded-xl">
+                                                    {gejala.priority_score}
+                                                </span>
                                             </td>
                                             <td className="p-4 text-center">
                                                 <div className="flex items-center justify-center gap-2">
@@ -219,6 +228,30 @@ export default function Index({ gejalas }: IndexProps) {
                                             <p className="text-xs text-red-500 flex items-center gap-1 mt-1 font-poppins">
                                                 <AlertCircle className="w-3.5 h-3.5" />
                                                 {errors.nama_gejala}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    {/* Skor Prioritas */}
+                                    <div className="space-y-1">
+                                        <label htmlFor="priority_score" className="text-xs font-semibold text-text-secondary uppercase flex justify-between">
+                                            <span>Skor Prioritas Gejala</span>
+                                            <span className="text-[9px] lowercase font-light">[Nilai 1 s/d 10]</span>
+                                        </label>
+                                        <input
+                                            id="priority_score"
+                                            type="number"
+                                            min="1"
+                                            max="10"
+                                            value={data.priority_score}
+                                            onChange={e => setData('priority_score', e.target.value)}
+                                            className="w-full rounded-xl border border-border px-4 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary font-mono bg-surface"
+                                            required
+                                        />
+                                        {errors.priority_score && (
+                                            <p className="text-xs text-red-500 flex items-center gap-1 mt-1 font-poppins">
+                                                <AlertCircle className="w-3.5 h-3.5" />
+                                                {errors.priority_score}
                                             </p>
                                         )}
                                     </div>

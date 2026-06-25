@@ -1,9 +1,10 @@
 import React from 'react';
 import AuthenticatedLayout from '@/layouts/AuthenticatedLayout';
 import { Head, Link } from '@inertiajs/react';
-import { History, HeartPulse, ChevronRight, Calendar, User as UserIcon } from 'lucide-react';
+import { History, HeartPulse, ChevronRight, Calendar, User as UserIcon, Download } from 'lucide-react';
 import { motion } from 'framer-motion';
 import EmptyState from '@/components/shared/EmptyState';
+import TablePagination from '@/components/shared/TablePagination';
 
 interface User {
     id: number;
@@ -42,6 +43,40 @@ const getCfBadgeColor = (cf: number) => {
 };
 
 export default function Index({ history }: IndexProps) {
+    const [currentPage, setCurrentPage] = React.useState(1);
+    const [perPage, setPerPage] = React.useState(10);
+    const [startDate, setStartDate] = React.useState('');
+    const [endDate, setEndDate] = React.useState('');
+
+    // Filter history based on dates
+    const filteredHistory = React.useMemo(() => {
+        return history.filter(item => {
+            const dateStr = item.tanggal_konsultasi || item.created_at;
+            if (!dateStr) return true;
+
+            const itemDate = new Date(dateStr);
+            itemDate.setHours(0, 0, 0, 0);
+
+            if (startDate) {
+                const start = new Date(startDate);
+                start.setHours(0, 0, 0, 0);
+                if (itemDate < start) return false;
+            }
+
+            if (endDate) {
+                const end = new Date(endDate);
+                end.setHours(0, 0, 0, 0);
+                if (itemDate > end) return false;
+            }
+
+            return true;
+        });
+    }, [history, startDate, endDate]);
+
+    const totalPages = Math.ceil(filteredHistory.length / perPage);
+    const activePage = Math.min(currentPage, Math.max(1, totalPages));
+    const paginatedHistory = filteredHistory.slice((activePage - 1) * perPage, activePage * perPage);
+
     return (
         <AuthenticatedLayout header="Log Riwayat Konsultasi">
             <Head title="Riwayat Konsultasi Pengguna - Admin BundaCare" />
@@ -57,10 +92,79 @@ export default function Index({ history }: IndexProps) {
                     </p>
                 </div>
 
-                {history.length === 0 ? (
+                {/* Filter & Export Action Bar */}
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 p-5 rounded-2xl border border-border bg-surface shadow-sm">
+                    <div className="flex flex-wrap gap-4 items-center flex-1">
+                        <div className="space-y-1">
+                            <label className="block text-[10px] font-bold text-text-secondary uppercase tracking-wider">
+                                Dari Tanggal
+                            </label>
+                            <input
+                                type="date"
+                                value={startDate}
+                                onChange={e => {
+                                    setStartDate(e.target.value);
+                                    setCurrentPage(1);
+                                }}
+                                className="rounded-xl border border-border px-3 py-2 text-xs focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary font-poppins text-text-primary bg-surface cursor-pointer"
+                            />
+                        </div>
+                        <div className="space-y-1">
+                            <label className="block text-[10px] font-bold text-text-secondary uppercase tracking-wider">
+                                Sampai Tanggal
+                            </label>
+                            <input
+                                type="date"
+                                value={endDate}
+                                onChange={e => {
+                                    setEndDate(e.target.value);
+                                    setCurrentPage(1);
+                                }}
+                                className="rounded-xl border border-border px-3 py-2 text-xs focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary font-poppins text-text-primary bg-surface cursor-pointer"
+                            />
+                        </div>
+                        {(startDate || endDate) && (
+                            <button
+                                onClick={() => {
+                                    setStartDate('');
+                                    setEndDate('');
+                                    setCurrentPage(1);
+                                }}
+                                className="text-xs text-red-500 hover:text-red-700 font-semibold self-end mb-2.5 transition-colors"
+                            >
+                                Reset Filter
+                            </button>
+                        )}
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row gap-2 shrink-0 self-start sm:self-auto w-full sm:w-auto">
+                        <a
+                            href={route('admin.history.export', { start_date: startDate, end_date: endDate })}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-poppins font-semibold text-xs shadow-sm hover:shadow transition-all w-full sm:w-auto"
+                        >
+                            <Download className="w-4 h-4" />
+                            Export CSV
+                        </a>
+                        <a
+                            href={route('admin.history.print', { start_date: startDate, end_date: endDate })}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white font-poppins font-semibold text-xs shadow-sm hover:shadow transition-all w-full sm:w-auto"
+                        >
+                            <HeartPulse className="w-4 h-4" />
+                            Cetak PDF
+                        </a>
+                    </div>
+                </div>
+
+                {filteredHistory.length === 0 ? (
                     <EmptyState
-                        title="Belum Ada Riwayat Konsultasi"
-                        description="Belum ada pengguna (Bunda) yang melakukan skrining di sistem."
+                        title={history.length === 0 ? "Belum Ada Riwayat Konsultasi" : "Tidak Ada Riwayat Cocok"}
+                        description={history.length === 0 
+                            ? "Belum ada pengguna (Bunda) yang melakukan skrining di sistem." 
+                            : "Tidak ditemukan riwayat konsultasi pada rentang tanggal yang dipilih."}
                     />
                 ) : (
                     <div className="rounded-2xl border border-border bg-surface overflow-hidden shadow-sm">
@@ -76,7 +180,7 @@ export default function Index({ history }: IndexProps) {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-border">
-                                    {history.map((consult) => (
+                                    {paginatedHistory.map((consult) => (
                                         <tr key={consult.id} className="hover:bg-secondary/10 transition-colors">
                                             <td className="p-4 text-text-secondary text-xs">
                                                 <div className="flex items-center gap-1.5">
@@ -121,6 +225,17 @@ export default function Index({ history }: IndexProps) {
                                 </tbody>
                             </table>
                         </div>
+                        <TablePagination
+                            currentPage={activePage}
+                            totalPages={totalPages}
+                            perPage={perPage}
+                            totalItems={filteredHistory.length}
+                            onPageChange={setCurrentPage}
+                            onPerPageChange={(val) => {
+                                setPerPage(val);
+                                setCurrentPage(1);
+                            }}
+                        />
                     </div>
                 )}
             </div>

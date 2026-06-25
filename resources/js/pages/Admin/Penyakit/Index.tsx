@@ -3,6 +3,7 @@ import AuthenticatedLayout from '@/layouts/AuthenticatedLayout';
 import { Head, useForm } from '@inertiajs/react';
 import { Plus, Edit2, Trash2, X, AlertCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import TablePagination from '@/components/shared/TablePagination';
 
 interface Penyakit {
     id: number;
@@ -12,16 +13,25 @@ interface Penyakit {
     penyebab: string;
     pencegahan: string;
     solusi: string;
+    is_active: boolean;
 }
 
 interface IndexProps {
     penyakits: Penyakit[];
+    nextCode: string;
 }
 
-export default function Index({ penyakits }: IndexProps) {
+export default function Index({ penyakits, nextCode }: IndexProps) {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editMode, setEditMode] = useState(false);
     const [selectedId, setSelectedId] = useState<number | null>(null);
+
+    const [currentPage, setCurrentPage] = useState(1);
+    const [perPage, setPerPage] = useState(10);
+
+    const totalPages = Math.ceil(penyakits.length / perPage);
+    const activePage = Math.min(currentPage, Math.max(1, totalPages));
+    const paginatedPenyakits = penyakits.slice((activePage - 1) * perPage, activePage * perPage);
 
     const { data, setData, post, put, delete: destroy, errors, reset, clearErrors } = useForm({
         kode_penyakit: '',
@@ -29,13 +39,23 @@ export default function Index({ penyakits }: IndexProps) {
         deskripsi: '',
         penyebab: '',
         pencegahan: '',
-        solusi: ''
+        solusi: '',
+        is_active: true
     });
 
     const openCreateModal = () => {
         reset();
         clearErrors();
         setEditMode(false);
+        setData({
+            kode_penyakit: nextCode,
+            nama_penyakit: '',
+            deskripsi: '',
+            penyebab: '',
+            pencegahan: '',
+            solusi: '',
+            is_active: true
+        });
         setIsModalOpen(true);
     };
 
@@ -47,7 +67,8 @@ export default function Index({ penyakits }: IndexProps) {
             deskripsi: penyakit.deskripsi || '',
             penyebab: penyakit.penyebab || '',
             pencegahan: penyakit.pencegahan || '',
-            solusi: penyakit.solusi || ''
+            solusi: penyakit.solusi || '',
+            is_active: penyakit.is_active
         });
         setSelectedId(penyakit.id);
         setEditMode(true);
@@ -111,18 +132,19 @@ export default function Index({ penyakits }: IndexProps) {
                                     <th className="p-4 w-32">Kode Penyakit</th>
                                     <th className="p-4">Nama Penyakit</th>
                                     <th className="p-4">Deskripsi Ringkas</th>
+                                    <th className="p-4 w-28 text-center">Status</th>
                                     <th className="p-4 w-32 text-center">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-border">
                                 {penyakits.length === 0 ? (
                                     <tr>
-                                        <td colSpan={4} className="p-6 text-center text-xs text-text-secondary">
+                                        <td colSpan={5} className="p-6 text-center text-xs text-text-secondary">
                                             Belum ada data penyakit kehamilan.
                                         </td>
                                     </tr>
                                 ) : (
-                                    penyakits.map((penyakit) => (
+                                    paginatedPenyakits.map((penyakit) => (
                                         <tr key={penyakit.id} className="hover:bg-secondary/10 transition-colors">
                                             <td className="p-4">
                                                 <span className="font-mono font-bold text-primary tracking-wide">
@@ -134,6 +156,15 @@ export default function Index({ penyakits }: IndexProps) {
                                             </td>
                                             <td className="p-4 text-text-secondary font-light line-clamp-2 leading-relaxed">
                                                 {penyakit.deskripsi}
+                                            </td>
+                                            <td className="p-4 text-center">
+                                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                                                    penyakit.is_active
+                                                        ? 'bg-emerald-50 text-emerald-600'
+                                                        : 'bg-rose-50 text-rose-600'
+                                                }`}>
+                                                    {penyakit.is_active ? 'Aktif' : 'Nonaktif'}
+                                                </span>
                                             </td>
                                             <td className="p-4 text-center">
                                                 <div className="flex items-center justify-center gap-2">
@@ -159,6 +190,17 @@ export default function Index({ penyakits }: IndexProps) {
                             </tbody>
                         </table>
                     </div>
+                    <TablePagination
+                        currentPage={activePage}
+                        totalPages={totalPages}
+                        perPage={perPage}
+                        totalItems={penyakits.length}
+                        onPageChange={setCurrentPage}
+                        onPerPageChange={(val) => {
+                            setPerPage(val);
+                            setCurrentPage(1);
+                        }}
+                    />
                 </div>
 
                 {/* Dialog Modal Container */}
@@ -206,9 +248,9 @@ export default function Index({ penyakits }: IndexProps) {
                                                 value={data.kode_penyakit}
                                                 onChange={e => setData('kode_penyakit', e.target.value.toUpperCase())}
                                                 placeholder="P01"
-                                                className="w-full rounded-xl border border-border px-4 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary font-mono uppercase"
+                                                className="w-full rounded-xl border border-border px-4 py-2.5 text-sm bg-secondary/35 text-text-secondary font-mono uppercase cursor-not-allowed"
                                                 required
-                                                disabled={editMode}
+                                                disabled={true}
                                             />
                                             {errors.kode_penyakit && (
                                                 <p className="text-xs text-red-500 flex items-center gap-1 mt-1 font-poppins">
@@ -302,6 +344,23 @@ export default function Index({ penyakits }: IndexProps) {
                                             className="w-full rounded-xl border border-border px-4 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary font-poppins font-light leading-relaxed"
                                             required
                                         />
+                                    </div>
+
+                                    {/* Status Aktif Switch */}
+                                    <div className="flex items-center justify-between p-3.5 rounded-xl border border-border bg-secondary/10">
+                                        <div className="flex flex-col">
+                                            <span className="text-xs font-semibold text-text-primary font-poppins">Status Aktif</span>
+                                            <span className="text-[10px] text-text-secondary font-poppins">Penyakit diteliti saat skrining dan ditampilkan ke ibu hamil</span>
+                                        </div>
+                                        <label className="relative inline-flex items-center cursor-pointer select-none">
+                                            <input
+                                                type="checkbox"
+                                                checked={data.is_active}
+                                                onChange={e => setData('is_active', e.target.checked)}
+                                                className="sr-only peer"
+                                            />
+                                            <div className="w-11 h-6 bg-secondary/50 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                                        </label>
                                     </div>
 
                                     {/* Action Buttons */}

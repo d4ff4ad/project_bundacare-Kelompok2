@@ -17,6 +17,11 @@ class Penyakit extends Model
         'penyebab',
         'pencegahan',
         'solusi',
+        'is_active',
+    ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
     ];
 
     /**
