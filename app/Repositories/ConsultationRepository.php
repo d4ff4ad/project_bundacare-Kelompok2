@@ -71,7 +71,7 @@ class ConsultationRepository
         return Konsultasi::with([
             'user',
             'detailKonsultasis.gejala',
-            'hasilDiagnoses.penyakit'
+            'hasilDiagnoses.penyakit.gejalas'
         ])->find($id);
     }
 }

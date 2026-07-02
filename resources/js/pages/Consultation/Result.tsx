@@ -5,6 +5,17 @@ import { ShieldAlert, RefreshCw, Home, ChevronDown, ChevronUp, CheckCircle, Info
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
+interface GejalaPivot {
+    cf_pakar: number;
+}
+
+interface DiseaseGejala {
+    id: number;
+    kode_gejala: string;
+    nama_gejala: string;
+    pivot?: GejalaPivot;
+}
+
 interface Disease {
     id: number;
     kode_penyakit: string;
@@ -13,6 +24,7 @@ interface Disease {
     penyebab: string;
     pencegahan: string;
     solusi: string;
+    gejalas?: DiseaseGejala[];
 }
 
 interface Diagnosis {
@@ -58,9 +70,26 @@ const getAnswerLabel = (cf: number) => {
     return 'Tidak Tahu';
 };
 
+const formatSymptomsNarrative = (symptoms: string[]) => {
+    const formatted = symptoms.map(s => s.charAt(0).toLowerCase() + s.slice(1));
+    if (formatted.length === 0) return '';
+    if (formatted.length === 1) return formatted[0];
+    if (formatted.length === 2) return `${formatted[0]} dan ${formatted[1]}`;
+    return `${formatted.slice(0, -1).join(', ')}, serta ${formatted[formatted.length - 1]}`;
+};
+
 export default function Result({ consultation }: ResultProps) {
-    const [activeTab, setActiveTab] = useState<Record<number, 'deskripsi' | 'penyebab' | 'pencegahan' | 'solusi'>>({});
+    const [activeTab, setActiveTab] = useState<Record<number, 'analisis' | 'deskripsi' | 'penyebab' | 'pencegahan' | 'solusi'>>({});
     const [expandedDisease, setExpandedDisease] = useState<number | null>(null);
+
+    const userAnswersMap = React.useMemo(() => {
+        const map: Record<number, number> = {};
+        consultation.detail_konsultasis.forEach(d => {
+            map[d.gejala_id] = d.cf_user;
+        });
+        return map;
+    }, [consultation.detail_konsultasis]);
+
 
     const top3 = consultation.hasil_diagnoses
         .filter(d => d.ranking <= 3 && d.cf_hasil > 0)
@@ -69,11 +98,11 @@ export default function Result({ consultation }: ResultProps) {
     const toggleExpand = (diseaseId: number) => {
         setExpandedDisease(prev => (prev === diseaseId ? null : diseaseId));
         if (!activeTab[diseaseId]) {
-            setActiveTab(prev => ({ ...prev, [diseaseId]: 'deskripsi' }));
+            setActiveTab(prev => ({ ...prev, [diseaseId]: 'analisis' }));
         }
     };
 
-    const setTab = (diseaseId: number, tabName: 'deskripsi' | 'penyebab' | 'pencegahan' | 'solusi') => {
+    const setTab = (diseaseId: number, tabName: 'analisis' | 'deskripsi' | 'penyebab' | 'pencegahan' | 'solusi') => {
         setActiveTab(prev => ({ ...prev, [diseaseId]: tabName }));
     };
 
@@ -148,7 +177,7 @@ export default function Result({ consultation }: ResultProps) {
                             top3.map((diagnosis) => {
                                 const disease = diagnosis.penyakit;
                                 const isExpanded = expandedDisease === disease.id;
-                                const currentTab = activeTab[disease.id] || 'deskripsi';
+                                const currentTab = activeTab[disease.id] || 'analisis';
                                 
                                 return (
                                     <motion.div
@@ -197,7 +226,7 @@ export default function Result({ consultation }: ResultProps) {
                                                     <div className="p-5 space-y-4">
                                                         {/* Tab Buttons */}
                                                         <div className="flex border-b border-border overflow-x-auto gap-2">
-                                                            {['deskripsi', 'penyebab', 'pencegahan', 'solusi'].map((tab) => (
+                                                            {['analisis', 'deskripsi', 'penyebab', 'pencegahan', 'solusi'].map((tab) => (
                                                                 <button
                                                                     key={tab}
                                                                     onClick={() => setTab(disease.id, tab as any)}
@@ -208,13 +237,110 @@ export default function Result({ consultation }: ResultProps) {
                                                                             : "border-transparent text-text-secondary hover:text-primary"
                                                                     )}
                                                                 >
-                                                                    {tab === 'solusi' ? 'Penanganan' : tab}
+                                                                    {tab === 'solusi' ? 'Penanganan' : tab === 'analisis' ? 'Analisis Gejala' : tab}
                                                                 </button>
                                                             ))}
                                                         </div>
 
                                                         {/* Tab Content */}
                                                         <div className="text-sm text-text-secondary leading-relaxed font-light min-h-[5rem]">
+                                                            {currentTab === 'analisis' && (() => {
+                                                                const matchedSymptoms = (disease.gejalas || [])
+                                                                    .filter(g => (userAnswersMap[g.id] || 0) > 0)
+                                                                    .map(g => {
+                                                                        const cfUser = userAnswersMap[g.id] || 0;
+                                                                        const cfPakar = parseFloat(String(g.pivot?.cf_pakar ?? 0));
+                                                                        const contribution = cfUser * cfPakar;
+                                                                        return {
+                                                                            ...g,
+                                                                            cfUser,
+                                                                            cfPakar,
+                                                                            contribution
+                                                                        };
+                                                                    })
+                                                                    .sort((a, b) => b.contribution - a.contribution);
+
+                                                                if (matchedSymptoms.length === 0) {
+                                                                    return (
+                                                                        <p className="text-xs text-text-secondary italic">
+                                                                            Tidak ada gejala spesifik penyakit ini yang Bunda keluhkan.
+                                                                        </p>
+                                                                    );
+                                                                }
+                                                                 return (
+                                                                     <div className="space-y-4">
+                                                                         <div className="p-4 rounded-2xl bg-primary/5 border border-primary/10 text-xs text-text-primary leading-relaxed shadow-sm">
+                                                                             💡 <strong>Kesimpulan Naratif:</strong> Bunda terindikasi berisiko mengalami penyakit <strong className="text-primary">{disease.nama_penyakit}</strong> karena mengeluhkan gejala <strong>{formatSymptomsNarrative(matchedSymptoms.map(ms => ms.nama_gejala))}</strong>.
+                                                                         </div>
+                                                                         <div className="space-y-2">
+                                                                             <p className="text-xs text-text-secondary font-medium">
+                                                                                 Berikut rincian tabel analisis gejala yang dirasakan:
+                                                                             </p>
+                                                                             <div className="overflow-x-auto rounded-2xl border border-border/80 bg-surface/50">
+                                                                                 <table className="w-full text-left border-collapse text-xs">
+                                                                                 <thead>
+                                                                                     <tr className="bg-secondary/30 border-b border-border/80 font-poppins font-semibold text-text-primary">
+                                                                                         <th className="p-3 sm:p-4 w-20">Kode</th>
+                                                                                         <th className="p-3 sm:p-4">Gejala Klinis</th>
+                                                                                         <th className="p-3 sm:p-4 text-center">Jawaban Bunda</th>
+                                                                                         <th className="p-3 sm:p-4 text-center">Bobot Pakar</th>
+                                                                                         <th className="p-3 sm:p-4 text-center">Kontribusi</th>
+                                                                                         <th className="p-3 sm:p-4 text-center">Kekuatan</th>
+                                                                                     </tr>
+                                                                                 </thead>
+                                                                                 <tbody className="divide-y divide-border/60">
+                                                                                     {matchedSymptoms.map((ms) => {
+                                                                                         let badgeColor = "bg-emerald-50 text-emerald-600 border-emerald-100 dark:bg-emerald-950/30 dark:text-emerald-400";
+                                                                                         let strengthLabel = "Sangat Kuat";
+                                                                                         
+                                                                                         if (ms.contribution >= 0.6) {
+                                                                                             badgeColor = "bg-emerald-50 text-emerald-600 border-emerald-100 dark:bg-emerald-950/30 dark:text-emerald-400";
+                                                                                             strengthLabel = "Sangat Kuat";
+                                                                                         } else if (ms.contribution >= 0.3) {
+                                                                                             badgeColor = "bg-blue-50 text-blue-600 border-blue-100 dark:bg-blue-950/30 dark:text-blue-400";
+                                                                                             strengthLabel = "Kuat";
+                                                                                         } else {
+                                                                                             badgeColor = "bg-amber-50 text-amber-600 border-amber-100 dark:bg-amber-950/30 dark:text-amber-400";
+                                                                                             strengthLabel = "Ringan";
+                                                                                         }
+
+                                                                                         return (
+                                                                                             <tr key={ms.id} className="hover:bg-secondary/5 transition-colors">
+                                                                                                 <td className="p-3 sm:p-4 font-mono font-bold text-primary">
+                                                                                                     <span className="bg-primary/10 px-1.5 py-0.5 rounded-md">
+                                                                                                         {ms.kode_gejala}
+                                                                                                     </span>
+                                                                                                 </td>
+                                                                                                 <td className="p-3 sm:p-4 text-text-primary font-medium">
+                                                                                                     {ms.nama_gejala}
+                                                                                                 </td>
+                                                                                                 <td className="p-3 sm:p-4 text-center font-semibold text-text-primary whitespace-nowrap">
+                                                                                                     {getAnswerLabel(ms.cfUser)}
+                                                                                                 </td>
+                                                                                                 <td className="p-3 sm:p-4 text-center font-medium text-text-primary">
+                                                                                                     {ms.cfPakar.toFixed(2)}
+                                                                                                 </td>
+                                                                                                 <td className="p-3 sm:p-4 text-center font-bold text-primary">
+                                                                                                     +{ms.contribution.toFixed(2)}
+                                                                                                 </td>
+                                                                                                 <td className="p-3 sm:p-4 text-center">
+                                                                                                     <span className={cn(
+                                                                                                         "inline-block px-2.5 py-0.5 rounded-full text-[10px] border font-bold whitespace-nowrap",
+                                                                                                         badgeColor
+                                                                                                     )}>
+                                                                                                         {strengthLabel}
+                                                                                                     </span>
+                                                                                                 </td>
+                                                                                             </tr>
+                                                                                         );
+                                                                                     })}
+                                                                                 </tbody>
+                                                                             </table>
+                                                                              </div>
+                                                                          </div>
+                                                                      </div>
+                                                                  );
+                                                              })()}
                                                             {currentTab === 'deskripsi' && <p>{disease.deskripsi}</p>}
                                                             {currentTab === 'penyebab' && <p>{disease.penyebab}</p>}
                                                             {currentTab === 'pencegahan' && <p>{disease.pencegahan}</p>}

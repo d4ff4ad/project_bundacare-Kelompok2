@@ -52,8 +52,22 @@ class AdminController extends Controller
     public function gejalaIndex(): Response
     {
         $gejalas = $this->gejalaRepo->all();
+
+        // Calculate nextCode based on existing symptom codes (G001, G002, etc.)
+        $maxNumber = 0;
+        foreach ($gejalas as $g) {
+            if (preg_match('/G(\d+)/i', $g->kode_gejala, $matches)) {
+                $num = (int) $matches[1];
+                if ($num > $maxNumber) {
+                    $maxNumber = $num;
+                }
+            }
+        }
+        $nextCode = 'G' . str_pad($maxNumber + 1, 3, '0', STR_PAD_LEFT);
+
         return Inertia::render('Admin/Gejala/Index', [
-            'gejalas' => $gejalas
+            'gejalas' => $gejalas,
+            'nextCode' => $nextCode
         ]);
     }
 
@@ -64,7 +78,7 @@ class AdminController extends Controller
     {
         $data = $request->validate([
             'kode_gejala' => 'required|string|unique:gejalas,kode_gejala',
-            'nama_gejala' => 'required|string|max:255',
+            'nama_gejala' => 'required|string|max:255|unique:gejalas,nama_gejala',
             'priority_score' => 'required|integer|min:1',
         ]);
 
@@ -79,7 +93,7 @@ class AdminController extends Controller
     {
         $data = $request->validate([
             'kode_gejala' => 'required|string|unique:gejalas,kode_gejala,' . $id,
-            'nama_gejala' => 'required|string|max:255',
+            'nama_gejala' => 'required|string|max:255|unique:gejalas,nama_gejala,' . $id,
             'priority_score' => 'required|integer|min:1',
         ]);
 
@@ -102,8 +116,22 @@ class AdminController extends Controller
     public function penyakitIndex(): Response
     {
         $penyakits = $this->penyakitRepo->all();
+
+        // Calculate nextCode based on existing disease codes safely in PHP (engine independent)
+        $maxNumber = 0;
+        foreach ($penyakits as $p) {
+            if (preg_match('/P(\d+)/i', $p->kode_penyakit, $matches)) {
+                $num = (int) $matches[1];
+                if ($num > $maxNumber) {
+                    $maxNumber = $num;
+                }
+            }
+        }
+        $nextCode = 'P' . str_pad($maxNumber + 1, 2, '0', STR_PAD_LEFT);
+
         return Inertia::render('Admin/Penyakit/Index', [
-            'penyakits' => $penyakits
+            'penyakits' => $penyakits,
+            'nextCode' => $nextCode
         ]);
     }
 
@@ -114,7 +142,7 @@ class AdminController extends Controller
     {
         $data = $request->validate([
             'kode_penyakit' => 'required|string|unique:penyakits,kode_penyakit',
-            'nama_penyakit' => 'required|string|max:255',
+            'nama_penyakit' => 'required|string|max:255|unique:penyakits,nama_penyakit',
             'deskripsi' => 'nullable|string',
             'penyebab' => 'nullable|string',
             'pencegahan' => 'nullable|string',
@@ -137,7 +165,7 @@ class AdminController extends Controller
     {
         $data = $request->validate([
             'kode_penyakit' => 'required|string|unique:penyakits,kode_penyakit,' . $id,
-            'nama_penyakit' => 'required|string|max:255',
+            'nama_penyakit' => 'required|string|max:255|unique:penyakits,nama_penyakit,' . $id,
             'deskripsi' => 'nullable|string',
             'penyebab' => 'nullable|string',
             'pencegahan' => 'nullable|string',

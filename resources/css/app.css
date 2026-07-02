@@ -47,11 +47,17 @@ html.dark {
 }
 
 /* Base custom styles to apply Poppins as default font */
-body {
+html, body {
   font-family: var(--font-sans);
   background-color: var(--color-background);
   color: var(--color-text-primary);
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
 }
+html::-webkit-scrollbar, body::-webkit-scrollbar {
+  display: none; /* Chrome, Safari and Opera */
+}
+
 
 /* Ensure all form controls use Poppins and standard spacing */
 input, textarea, select, button {

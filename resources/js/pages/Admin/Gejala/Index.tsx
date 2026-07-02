@@ -13,9 +13,10 @@ interface Gejala {
 
 interface IndexProps {
     gejalas: Gejala[];
+    nextCode: string;
 }
 
-export default function Index({ gejalas }: IndexProps) {
+export default function Index({ gejalas, nextCode }: IndexProps) {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editMode, setEditMode] = useState(false);
     const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -30,6 +31,11 @@ export default function Index({ gejalas }: IndexProps) {
         reset();
         clearErrors();
         setEditMode(false);
+        setData({
+            kode_gejala: nextCode,
+            nama_gejala: '',
+            priority_score: 1
+        });
         setIsModalOpen(true);
     };
 
@@ -190,17 +196,17 @@ export default function Index({ gejalas }: IndexProps) {
                                     {/* Kode Gejala */}
                                     <div className="space-y-1">
                                         <label htmlFor="kode_gejala" className="text-xs font-semibold text-text-secondary uppercase">
-                                            Kode Gejala (e.g. G01)
+                                            Kode Gejala
                                         </label>
                                         <input
                                             id="kode_gejala"
                                             type="text"
                                             value={data.kode_gejala}
                                             onChange={e => setData('kode_gejala', e.target.value.toUpperCase())}
-                                            placeholder="G01"
-                                            className="w-full rounded-xl border border-border px-4 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary font-mono uppercase"
+                                            placeholder="G001"
+                                            className="w-full rounded-xl border border-border px-4 py-2.5 text-sm bg-secondary/35 text-text-secondary font-mono uppercase cursor-not-allowed"
                                             required
-                                            disabled={editMode}
+                                            disabled={true}
                                         />
                                         {errors.kode_gejala && (
                                             <p className="text-xs text-red-500 flex items-center gap-1 mt-1 font-poppins">
