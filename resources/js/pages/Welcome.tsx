@@ -229,6 +229,73 @@ export default function Welcome({ auth }: PageProps) {
                     </div>
                 </section>
 
+                {/* Midwife Profile Section */}
+                <section className="py-20 bg-gradient-to-tr from-[#FFF5F7] to-[#FFF] border-b border-border">
+                    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div className="grid md:grid-cols-12 gap-12 items-center">
+                            
+                            {/* Profile Image with modern frame */}
+                            <div className="md:col-span-5 flex justify-center relative">
+                                <div className="absolute inset-0 bg-primary/10 rounded-full blur-3xl transform -translate-x-4 -translate-y-4" />
+                                <motion.div 
+                                    initial={{ opacity: 0, scale: 0.95 }}
+                                    whileInView={{ opacity: 1, scale: 1 }}
+                                    viewport={{ once: true }}
+                                    transition={{ duration: 0.5 }}
+                                    className="relative z-10 group"
+                                >
+                                    <div className="absolute -inset-4 rounded-3xl bg-gradient-to-tr from-primary/30 to-pink-300 opacity-30 blur-lg group-hover:opacity-50 transition-opacity duration-300" />
+                                    <img 
+                                        src="/images/bidan-neneng.png" 
+                                        alt="Bidan Neneng Lendarmiyani"
+                                        className="relative z-10 w-full max-w-[280px] sm:max-w-[320px] aspect-[4/5] object-cover rounded-2xl shadow-xl border-4 border-white transform group-hover:scale-[1.02] transition-transform duration-300"
+                                    />
+                                    {/* Small icon overlay */}
+                                    <div className="absolute bottom-4 right-4 z-20 bg-white dark:bg-[#1F1318] p-3 rounded-2xl shadow-lg border border-pink-100 dark:border-pink-900/30 flex items-center justify-center text-primary">
+                                        <HeartPulse className="w-6 h-6 animate-pulse" />
+                                    </div>
+                                </motion.div>
+                            </div>
+
+                            {/* Profile Text Details */}
+                            <div className="md:col-span-7 flex flex-col items-start text-left space-y-6">
+                                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 text-primary-hover text-xs font-semibold tracking-wide uppercase">
+                                    <Sparkles className="w-3.5 h-3.5" />
+                                    Pakar Praktisi Kebidanan
+                                </div>
+
+                                <div className="space-y-3">
+                                    <h2 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">
+                                        Neneng Lendarmiyani, A.Md.Keb.
+                                    </h2>
+                                    <p className="text-sm text-primary font-medium tracking-wide uppercase">
+                                        Bidan Mitra Utama BundaCare
+                                    </p>
+                                </div>
+
+                                <p className="text-sm text-text-secondary leading-relaxed italic">
+                                    "Kesehatan ibu hamil dan janin adalah kebahagiaan sejati saya. Melalui platform BundaCare, saya ingin memastikan setiap ibu memiliki akses skrining awal yang cepat dan andal, guna mewujudkan kehamilan yang sehat dan persalinan yang aman."
+                                </p>
+
+                                <div className="w-full border-t border-border pt-6 space-y-4">
+                                    <div className="flex items-start gap-3">
+                                        <div className="p-2.5 rounded-xl bg-pink-50 text-primary mt-0.5 border border-pink-100">
+                                            <HeartPulse className="w-5 h-5" />
+                                        </div>
+                                        <div>
+                                            <h4 className="font-bold text-sm text-gray-900">Alamat Praktik Mandiri Bidan (PMB)</h4>
+                                            <p className="text-xs text-text-secondary mt-1 leading-relaxed">
+                                                Kp. Hujung RT/RW 2, Desa Sukamukti, Kec. Cilawu
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+
                 {/* How it works Section */}
                 <section className="py-20">
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
